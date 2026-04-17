@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>实验六：基于ArcGIS API构建WebGIS应用</title>
+
+ <link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css" />
+<script src="https://js.arcgis.com/4.32/"></script>
+
+  <style>
+    html, body {
+      padding: 0; margin: 0; height: 100%; width: 100%;
+      display: flex; flex-direction: column;
+    }
+
+    /* 区域1：页眉 */
+    #header {
+      height: 60px;
+      background-color: #d93025; /* 红色系，契合地震台风主题 */
+      color: white;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      z-index: 10;
+    }
+
+    #main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* 区域2：地图区域 */
+    #viewDiv { flex: 1; }
+
+    /* 区域3：底图库区域 */
+    #basemapContainer {
+      width: 260px;
+      background: #ffffff;
+      border-left: 1px solid #ddd;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    
+    .sidebar-title {
+      font-weight: bold;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="header">中国地震与气象灾害监测系统 (实验六)</div>
+  
+  <div id="main-content">
+    <div id="viewDiv"></div>
+    <div id="basemapContainer">
+      <div class="sidebar-title">底图切换</div>
+      <div id="galleryDiv"></div>
+    </div>
+  </div>
+
+  <script>
+    require([
+      "esri/Map",
+      "esri/views/MapView",
+      "esri/layers/FeatureLayer",
+      "esri/widgets/ScaleBar",
+      "esri/widgets/Legend",
+      "esri/widgets/Search",
+      "esri/widgets/LayerList",
+      "esri/widgets/BasemapGallery"
+    ], function(Map, MapView, FeatureLayer, ScaleBar, Legend, Search, LayerList, BasemapGallery) {
+
+      // 1. 加载你提供的新专题图层
+      const disasterLayer = new FeatureLayer({
+        url: "https://www.geosceneonline.cn/server/rest/services/Hosted/ChinaEarthquakesHurricanes/FeatureServer/0",
+        title: "灾害分布数据"
+      });
+
+      // 2. 创建地图 - 使用国内加载较快的 gray-vector 底图
+      const map = new Map({
+        basemap: "gray-vector", 
+        layers: [disasterLayer]
+      });
+
+      // 3. 创建视图
+      const view = new MapView({
+        container: "viewDiv",
+        map: map,
+        center: [108.9, 34.2], // 中心点设在中国
+        zoom: 4
+      });
+
+      // 4. 添加微件
+      view.ui.add(new Search({ view: view }), "top-right");
+      view.ui.add(new LayerList({ view: view }), "top-right");
+      view.ui.add(new ScaleBar({ view: view, unit: "metric" }), "bottom-left");
+      view.ui.add(new Legend({ view: view }), "bottom-right");
+
+      // 5. 将底图库放入侧边栏区域
+      const basemapGallery = new BasemapGallery({
+        view: view,
+        container: "galleryDiv"
+      });
+    });
+  </script>
+</body>
+</html>
